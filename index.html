@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Sinh học 10 (Random)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            color: #005a9c;
+            text-align: center;
+            border-bottom: 2px solid #005a9c;
+            padding-bottom: 10px;
+        }
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        details {
+            background-color: #ffffff;
+            border: 1px solid #d1d9dd;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: box-shadow 0.2s ease;
+        }
+        details:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+        summary {
+            font-weight: 600;
+            padding: 16px;
+            cursor: pointer;
+            list-style: none; /* Ẩn dấu tam giác mặc định */
+        }
+        summary::-webkit-details-marker {
+            display: none; /* Ẩn dấu tam giác cho Chrome/Safari */
+        }
+        summary::before {
+            content: '▶'; /* Thêm icon mũi tên */
+            font-size: 0.8em;
+            margin-right: 10px;
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        details[open] > summary::before {
+            transform: rotate(90deg); /* Xoay mũi tên khi mở */
+        }
+        .answer-block {
+            padding: 0 16px 16px 36px;
+            border-top: 1px solid #eef2f5;
+        }
+        .answer-block p {
+            margin: 8px 0;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .correct-answer {
+            background-color: #e6ffed;
+            color: #004d2c;
+            font-weight: bold;
+        }
+        .note {
+            background-color: #fffbe6;
+            border: 1px solid #ffe58f;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Đề cương Ôn tập Sinh 10 (Xáo trộn)</h1>
+    <p class="note">
+        <strong>Lưu ý:</strong> Một số câu hỏi trong file gốc bị thiếu hình ảnh, thiếu bảng biểu hoặc thiếu dữ liệu (ví dụ: Câu 5, 12, 17, 20, 30...) nên đã được bỏ qua.
+    </p>
+
+    <div id="card-container">
+        </div>
+
+    <script>
+        // --- NGUỒN DỮ LIỆU ---
+        // Đã xử lý từ file .docx bạn cung cấp 
+        // correct: 0 = A, 1 = B, 2 = C, 3 = D
+        const quizData = [
+            { q: "Câu 1. Câu 42: Chất nào dưới đây là lipid phức tạp?", options: ["A. Mỡ.", "B. Dầu.", "C. Sáp.", "D. Phospholipid."], correct: 3 },
+            { q: "Câu 2. Galactose có nhiều trong đâu?", options: ["A. Mật ong.", "B. Quả chín.", "C. Sữa động vật.", "D. Động vật."], correct: 2 },
+            { q: "Câu 3. Để xác định sự có mặt của glucose trong tế bào nên sử dụng loại quả nào sau đây?", options: ["A. Quả nho chín.", "B. Quả chuối xanh.", "C. Quả chanh.", "D. Quả đu đủ xanh."], correct: 0 },
+            { q: "Câu 4. Thiếu một lượng Fe trong cơ thể, chúng ta có thể bị mắc bệnh gì?", options: ["A. Thiếu máu.", "B. Bướu cổ.", "C. Giảm thị lực.", "D. Còi xương."], correct: 0 },
+            { q: "Câu 6. Tế bào là đơn vị chức năng của cơ thể sống là vì", options: ["A. mọi cơ thể sống từ đơn bào đến đa bào đều được cấu tạo từ tế bào.", "B. mọi hoạt động sống của cơ thể đều được thực hiện trong tế bào.", "C. tế bào là cấp độ tổ chức sống nhỏ nhất trong cơ thể sinh vật.", "D. tế bào là đơn vị nhỏ nhất có các đặc trưng cơ bản của sự sống"], correct: 1 },
+            { q: "Câu 7. Phân tử RNA không chứa nucleotide nào sau đây?", options: ["A. Timine.", "B. Adenine.", "C. Cystosine.", "D. Guanin."], correct: 0 },
+            { q: "Câu 8. Nhóm nguyên tố nào sau đây là các nguyên tố đa lượng?", options: ["A. C, H, O, N, Ca, P, K, Cl.", "B. C, H, O, Na, Cl, Mg, Cu.", "C. Ca, P, K, Na, Mo, Zn, I.", "D. H, O, Na, Cl, Mo, Zn, I."], correct: 0 },
+            { q: "Câu 9. Ăn quá nhiều đường sẽ có nguy cơ mắc bệnh gì trong các bệnh sau đây?", options: ["A. bướu cổ.", "B. còi xương.", "C. đái tháo đường", "D. thiếu máu."], correct: 2 },
+            { q: "Câu 10. Chất nào sau đây có là đơn phân chủ yếu cấu tạo nên cellulose?", options: ["A. Tinh bột.", "B. Saccharose.", "C. Glucose.", "D. Fructose."], correct: 2 },
+            { q: "Câu 11. Loại đường cấu tạo nên thành tế bào thực vật?", options: ["A. chitin.", "B. lactose.", "C. xenlulose.", "D. mantose."], correct: 2 },
+            { q: "Câu 13. Cơ thể không tiêu hóa được loại đường nào sau đây?", options: ["A. glucose.", "B. lactose.", "C. xenlulose.", "D. mantose."], correct: 2 },
+            { q: "Câu 14. Câu 5: Một sinh vật đơn bào khác một tế bào trong cơ thể sinh vật đa bào ở điểm là", options: ["A. có khả năng đảm nhiệm chức năng của một cơ thể.", "B. luôn sự phối hợp hoạt động với các tế bào cùng loại.", "C. tham gia cấu tạo nên 1 loại mô nhất định trong cơ thể.", "D. không có khả năng hoạt động độc lập trong môi trường."], correct: 0 },
+            { q: "Câu 15. Nguyên nhân kem chống nẻ có bản chất là:", options: ["A. Carbohydrate.", "B. Lipid.", "C. protein.", "D. nucleic acid."], correct: 1 },
+            { q: "Câu 16. Câu 17: Vai trò chủ yếu của các nguyên tố đa lượng là", options: ["A. tham gia cấu tạo tế bào.", "B. tham gia hoạt hóa enzyme.", "C. tham gia miễn dịch cơ thể.", "D. tham gia vận chuyển các chất."], correct: 0 },
+            { q: "Câu 18. Carbohydrate là hợp chất hữu cơ được cấu tạo bởi các nguyên tố", options: ["A. C, H, O, N.", "B. C, H, N, P.", "C. C, H, O.", "D. C, H, O, P."], correct: 2 },
+            { q: "Câu 19. Sự ra đời của học thuyết tế bào không có ý nghĩa nào sau đây?", options: ["A. Khẳng định mọi sinh vật sống đều được cấu tạo từ tế bào.", "B. Góp phần chứng minh được sự thống nhất của sinh giới.", "C. Góp phần chứng minh được sự đa dạng của sinh giới.", "D. Đặt nền tảng cho việc nghiên cứu về tế bào và cơ thể sinh vật."], correct: 2 },
+            { q: "Câu 21. Protein nào dưới đây có chức năng xúc tác các phản ứng sinh hóa trong tế bào?", options: ["A. Insulin.", "B. Hemoglobin.", "C. Enzyme.", "D. Kháng thể."], correct: 2 },
+            { q: "Câu 22. Điều gì xảy ra khi đưa tế bào sống vào ngăn đá trong tủ lạnh?", options: ["A. Nước bốc hơi lạnh làm tăng tốc độ phản ứng sinh hóa...", "B. Nước bốc hơi lạnh làm tế bào chết do mất nước.", "C. Nước đóng băng làm giảm thể tích nên tế bào chết.", "D. Nước đóng bằng làm tăng thể tích và các tinh thể nước phá vỡ tế bào."], correct: 3 },
+            { q: "Câu 23. Protein nào dưới đây có chức năng điều hòa lượng đường trong máu?", options: ["A. Insulin.", "B. Hemoglobin.", "C. Enzyme.", "D. Albumin."], correct: 0 },
+            { q: "Câu 24. Câu 19: Thiếu nguyên tố iodine sẽ gây ra bệnh", options: ["A. bướu cổ.", "B. thiếu máu.", "C. ung thư.", "D. bại liệt."], correct: 0 },
+            { q: "Câu 25. Câu 18: Nguyên tố vi lượng không có đặc điểm nào sau đây?", options: ["A. Chiếm tỉ lệ nhỏ hơn 0,01 % khối lượng chất sống của cơ thể.", "B. Chỉ cần cho động vật và thực vật ở giai đoạn sinh trưởng.", "C. Là thành phần cấu tạo của hầu hết các enzyme và nhiều chất hữu cơ.", "D. Là nguyên tố không thể thiếu đối với tế bào và cơ thể sinh vật."], correct: 1 },
+            { q: "Câu 26. Đại phân tử nào chiếm tỉ lệ nhiều nhất trong cơ thể sinh vật?", options: ["A. Carbohydrate.", "B. Lipid.", "C. Protein.", "D. Acid Nucleic."], correct: 2 },
+            { q: "Câu 27. Câu 62: Đơn phân của phân tử DNA là", options: ["A. amino acid.", "B. acid béo.", "C. nuclêotide.", "D. ribônuclêôtide."], correct: 2 },
+            { q: "Câu 28. Khi tìm kiếm sự sống ngoaì Trái Đất, trước tiên các nhà khoa học sẽ tìm kiếm yéu tố nào sau đây?", options: ["A. Nước.", "B. Carbon.", "C. Oxygen.", "D. Hydrogen."], correct: 0 },
+            { q: "Câu 29. Người ta dựa vào đặc điểm nào sau đây để chia saccharide ra thành ba loại là đường đơn, đường đôi và đường đa?", options: ["A. khối lượng của phân tử.", "B. độ tan trong nước.", "C. số loại đơn phân có trong phân tử.", "D. số lượng đơn phân có trong phân tử."], correct: 3 },
+            { q: "Câu 31. Protein nào dưới đây có chức năng vận chuyển các chất trong cơ thể?", options: ["A. Insulin.", "B. Hemoglobin", "C. Enzyme.", "D. Kháng thể."], correct: 1 },
+            { q: "Câu 32. Thực phẩm nào sau đây cung cấp nhiều sắt nhất?", options: ["A. Đậu.", "B. Trứng.", "C. Cá.", "D. Trái cây"], correct: 0 },
+            { q: "Câu 33. Câu 64: Tại sao DNA được gọi là vật chất di truyền chủ yếu trong sinh giới?", options: ["A. Vì DNA có chức năng lưu trữ, bảo quản và truyền đạt thông tin di truyền.", "B. Vì DNA có chức năng cung cấp và dự trữ năng lượng...", "C. Vì DNA có chức năng xúc tác sinh học...", "D. Vì DNA có chức năng bảo vệ cơ thể..."], correct: 0 },
+            { q: "Câu 34. Ostrogen là hormon sinh dục có bản chất lipid. Loại lipid cấu tạo nên hormon này là?", options: ["A. phospholipid.", "B. dầu thực vật.", "C. mỡ động vật.", "D. steroid."], correct: 3 },
+            { q: "Câu 35. Mạch thứ nhất của 1 gen ở tế bào nhân thực có 1500 nucleotide. Theo lí thuyết, mạch thứ 2 của gen này có bao nhiêu nucleotide?", options: ["A. 1500.", "B. 3000.", "C. 2000.", "D. 500."], correct: 0 },
+            { q: "Câu 36. Câu 68: Phân tử DNA không chứa nucleotide nào sau đây?", options: ["A. Timine.", "B. Adenine.", "C. Uraxin.", "D. Guanin."], correct: 2 },
+            { q: "Câu 37. Thuật ngữ dùng để chỉ tất cả các loại đường là", options: ["A. tinh bột.", "B. cellulose.", "C. đường.", "D. carbohydrate."], correct: 3 },
+            { q: "Câu 38. Câu 50: Đơn phân cấu tạo nên protein là", options: ["A. nucleotide.", "B. amino acid.", "C. glucose.", "D. maltose."], correct: 1 },
+            { q: "Câu 39. Thiếu một lượng calcium trong cơ thể, chúng ta có thể bị mắc bệnh gì?", options: ["A. Thiếu máu.", "B. Bướu cổ.", "C. Giảm thị lực.", "D. Còi xương."], correct: 3 },
+            { q: "Câu 41. Câu 3: Tế bào là đơn vị cấu trúc của cơ thể sống là vì", options: ["A. mọi cơ thể sống từ đơn bào đến đa bào đều được cấu tạo từ tế bào.", "B. mọi hoạt động sống của cơ thể đều được thực hiện trong tế bào.", "C. tế bào là cấp độ tổ chức sống nhỏ nhất...", "D. tế bào là đơn vị nhỏ nhất có các đặc trưng cơ bản của sự sống."], correct: 0 },
+            { q: "Câu 42. Để nhận biết đường glucose có thể dùng loại thuốc thử nào sau đây?", options: ["A. Iodine.", "B. Nước.", "C. Benedict.", "D. Cloroform."], correct: 2 },
+            { q: "Câu 43. Câu 11: Dựa vào tỉ lệ có trong cơ thể, các nguyên tố hóa học được chia thành hai nhóm là", options: ["A. nguyên tố vô cơ và nguyên tố hữu cơ.", "B. nguyên tố cần thiết và nguyên tố không cần thiết.", "C. nguyên tố đa lượng và nguyên tố vi lượng.", "D. nguyên tố đơn giản và nguyên tố phức tạp."], correct: 2 },
+            { q: "Câu 44. Nội dung nào sau đây không đúng với học thuyết tế bào?", options: ["A. Tất cả các sinh vật đều được cấu tạo từ tế bào.", "B. Các tế bào là đơn vị cơ sở của cơ thể sống.", "C. Mỗi sinh vật luôn được cấu tạo từ nhiều tế bào khác nhau.", "D. Tất cả các tế bào được sinh ra từ các tế bào trước đó..."], correct: 2 },
+            { q: "Câu 45. Để bảo quản rau quả chúng ta không nên làm điều gì?", options: ["A. Giữ rau quả trong ngăn đá của tủ lạnh.", "B. Giữ rau quả trong ngăn mát của tủ lạnh.", "C. Sấy khô rau quả.", "D. Ngâm rau quả trong nước muối hoặc nước đường."], correct: 0 },
+            { q: "Câu 46. Câu 24: Khi bón phân cho cây trồng cần phải kết hợp với việc tưới nước vì", options: ["A. nước giúp ổn định nhiệt độ của đất...", "B. nước giúp hòa tan phân bón thành dạng ion tự do...", "C. nước giúp ổn định nhiệt độ của tế bào rễ...", "D. nước giúp cố định phân bón..."], correct: 1 },
+            { q: "Câu 48. Để nhận biết sự có mặt của lipid trong tế bào, chúng ta sử dụng mẫu vật nào sau đây?", options: ["A. Trứng gà.", "B. Nho.", "C. Khoai tây.", "D. Hạt lạc."], correct: 3 },
+            { q: "Câu 50. Loại đường nào sau đây không phải là đường 6 carbon?", options: ["A. Glucose.", "B. Fructose.", "C. Galactose.", "D. Deoxiribose."], correct: 3 },
+            { q: "Câu 51. Protein không có chức năng nào sau đây?", options: ["A. Cấu tạo nên tế bào và cơ thể.", "B. Xúc tác các phản ứng sinh hoá trong tế bào.", "C. Lưu trữ và truyền đạt thông tin di truyền.", "D. Bảo vệ cơ thể chống lại các tác nhân gây bệnh."], correct: 2 },
+            { q: "Câu 52. Protein nào dưới đây có chức năng tiêu diệt mầm bệnh và bảo vệ cơ thể ?", options: ["A. Protein vận hormon.", "B. Protein enzym.", "C. Protein kháng thể.", "D. Protein vận động."], correct: 2 },
+            { q: "Câu 53. Trong các nguyên tố sau, nguyên tố nào chiếm số lượng nhiều nhất trong cơ thể người?", options: ["A. Oxygen.", "B. Carbon.", "C. Nitrogen.", "D. Hydrogen."], correct: 0 },
+            { q: "Câu 54. Phân tử DNA đa dạng và đặc thù do?", options: ["A. số lượng các nucleotide.", "B. thành phần các nucleotide.", "C. trình tự sắp xếp các nucleotide.", "D. số lượng, thành phần và trình tự sắp xếp các nucleotide."], correct: 3 },
+            { q: "Câu 55. Hiện tượng nào sau được gọi là biến tính của protein?", options: ["A. Khối lượng của protein bị thay đổi.", "B. Liên kết peptit giữa các acid amin... bị thay đổi.", "C. Trình tự sắp xếp của các acid amin bị thay đổi.", "D. Cấu hình không gian của protein bị thay đổi."], correct: 3 },
+            { q: "Câu 56. Thành phần hóa học của các tế bào:", options: ["A. khác nhau.", "B. tùy tế bào.", "C. tương tự nhau.", "D. có điểm chung."], correct: 2 },
+            { q: "Câu 57. Câu 10: Phát biểu nào sau đây không đúng khi nói về các nguyên tố hóa học có trong tế bào?", options: ["A. Có khoảng 25 nguyên tố có vai trò quan trọng...", "B. C, H, O, N là những nguyên tố hóa học chính...", "C. Các nguyên tố khác nhau chiếm tỉ lệ như nhau trong một cơ thể sống.", "D. Tỉ lệ của một nguyên tố có thể khác nhau tùy thuộc vào từng cơ thể."], correct: 2 },
+            { q: "Câu 58. Câu 2: Các khoang rỗng nhỏ cấu tạo nên vỏ bần của cây sồi mà Robert Hooke quan sát được... được gọi là", options: ["A. vi khuẩn.", "B. virus.", "C. tế bào.", "D. vi sinh vật."], correct: 2 },
+            { q: "Câu 59. Câu 66: Phân tử tRNA làm nhiệm vụ", options: ["A. Truyền đạt thông tin di truyền...", "B. Vận chuyển các axit amin tới ribosome...", "C. Tham gia cấu tạo nên ribosome.", "D. Lưu giữ thông tin di truyền."], correct: 1 },
+            { q: "Câu 60. Câu 23: Nước có thể là dung môi hoà tan nhiều chất trong cơ thể sống vì chúng có", options: ["A. nhiệt dung riêng cao.", "B. sức căng bề mặt lớn.", "C. nhiệt bay hơi cao.", "D. tính phân cực."], correct: 3 },
+            { q: "Câu 61. Cơ thể đơn bào khác với cơ thể đa bào ở đặc điểm:", options: ["A. kích thước.", "B. màu sắc.", "C. số lượng tế bào tạo thành.", "D. hình dạng."], correct: 2 },
+            { q: "Câu 62. Câu 65: Phân tử rRNA làm nhiệm vụ", options: ["A. Truyền đạt thông tin di truyền...", "B. Vận chuyển các axit amin...", "C. Tham gia cấu tạo nên ribosome.", "D. Lưu giữ thông tin di truyền."], correct: 2 },
+            { q: "Câu 63. Bậc cấu trúc nào của protein bị thay đổi khi liên kết hydrogen bị phá hủy?", options: ["A. Bậc 1 và 2.", "B. Bậc 1 và 3.", "C. Bậc 2 và 3.", "D. Tất cả các bậc cấu trúc."], correct: 2 },
+            { q: "Câu 64. Câu 67: Phân tử mRNA làm nhiệm vụ", options: ["A. Làm mạch khuôn để tổng hợp protein.", "B. Vận chuyển các axit amin...", "C. Tham gia cấu tạo nên ribosome.", "D. Lưu giữ thông tin di truyền."], correct: 0 },
+            { q: "Câu 66. Câu 61: Thịt bò, thịt lợn, thịt gà... khác nhau về nhiều đặc tính là do", options: ["A. có sự khác nhau về số lượng, thành phần và trật tự các amino acid.", "B. có sự khác nhau về số lượng, thành phần và trật tự các nucleotide.", "C. có sự khác nhau về số lượng, thành phần và trật tự các đường đơn.", "D. có sự khác nhau về số lượng, thành phần và trật tự các đường đôi."], correct: 0 },
+            { q: "Câu 67. Protein nào dưới đây có chức năng vận động của tế bào và cơ thể?", options: ["A. Insulin.", "B. Actin và myosin.", "C. Enzyme.", "D. Albumin."], correct: 1 },
+            { q: "Câu 68. Đơn vị nhỏ nhất có đầy đủ các đặc trưng cơ bản của sự sống là:", options: ["A. phân tử.", "B. nguyên tử.", "C. tế bào.", "D. bào quan."], correct: 2 },
+            { q: "Câu 69. Để nhận biết sự có mặt của protein trong tế bào, chúng ta sử dụng mẫu vật nào sau đây?", options: ["A. Trứng gà.", "B. Nho.", "C. Khoai tây.", "D. Củ cải đường."], correct: 0 },
+            { q: "Câu 71. Đặc điểm nào sau đây giúp nguyên tố carbon trở thành nguyên tố có vai trò quan trọng trong tế bào?", options: ["A. Có 4 electron ở lớp ngoài cùng.", "B. Không có tính dẫn diện.", "C. Có khả năng dẫn nhiêệt kém.", "D. Có nhiều dạng thù hình khác nhau."], correct: 0 },
+            { q: "Câu 72. Nguyên tố nào sau đây có vai trò quan trọng tạo nên sự đa dạng của các hợp chất hữu cơ trong tế bào?", options: ["A. Carbon.", "B. Nitrogen.", "C. Calcium.", "D. Phosphorus."], correct: 0 },
+            { q: "Câu 73. Câu 63: Loại đường đơn cấu tạo nên nucleic acid có", options: ["A. 6 carbon.", "B. 3 carbon.", "C. 5 carbon.", "D. 4 carbon."], correct: 2 },
+            { q: "Câu 74. Câu 51: Tính đa dạng và đặc thù của protein được quy định bởi", options: ["A. số lượng các amino acid.", "B. thành phần các amino acid.", "C. trình tự sắp xếp các amino acid.", "D. số lượng, thành phần và trình tự sắp xếp các amino acid."], correct: 3 },
+            { q: "Câu 77. Loại đường cấu tạo nên thành tế bào nấm?", options: ["A. chitin.", "B. lactose.", "C. xenlulose.", "D. mantose."], correct: 0 },
+            { q: "Câu 78. Câu 40: Các vận động viên chơi thể thao thường ăn chuối chín vào giờ giải lao vì", options: ["A. chuối chín có chứa hàm lượng đường glucose cao.", "B. chuối chín có chứa hàm lượng đường saccharose cao.", "C. chuối chín có chứa hàm lượng tinh bột cao.", "D. (lặp lại) chuối chín có chứa hàm lượng đường lactose cao."], correct: 0 },
+            { q: "Câu 78 (phần 2). Câu 41: Lipid không có đặc điểm nào sau đây?", options: ["A. Có cấu trúc đa phân.", "B. Không tan trong nước.", "C. Tan trong dung môi hữu cơ.", "D. Có cấu trúc phân tử đa dạng."], correct: 0 },
+            { q: "Câu 79. Chức năng chính của phospholipid trong tế bào là gì?", options: ["A. Cấu tạo màng sinh chất.", "B. Cung cấp năng lượng.", "C. Nhân biết và truyền tin.", "D. Liên kết các tế bào."], correct: 0 },
+            { q: "Câu 80. Câu 43: Chất nào dưới đây là lipid đơn giản?", options: ["A. Cholesterol.", "B. Carotenoid.", "C. Dầu.", "D. Phospholipid."], correct: 2 },
+            { q: "Câu 82. Câu 48: Khi ăn cà chua hoặc hành chưng trong mỡ, cơ thể người có thể hấp thụ được những loại vitamin nào sau đây?", options: ["A. Vitamin A, vitamin D, vitamin B, vitamin K.", "B. Vitamin C, vitamin K, vitamin D, vitamin B.", "C. Vitamin A, vitamin C, vitaim K, vitamin E.", "D. Vitamin A, vitamin D, vitamin E, vitamin K."], correct: 3 },
+            { q: "Câu 83. Khi cho iodine vào các ống nghiệm sau đây, ống nào sẽ xuất hiện màu xanh tím?", options: ["A. Ống chứa dịch nghiền của củ khoai tây.", "B. Ống chứa hồ tinh bột đang đun sôi.", "C. Ống chứa nước thịt.", "D. Ống chứa mỡ động vật."], correct: 0 }
+        ];
+
+        // --- HÀM XÁO TRỘN MẢNG (Fisher-Yates shuffle) ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- HÀM TẠO GIAO DIỆN ---
+        function generateQuizCards() {
+            const container = document.getElementById('card-container');
+            container.innerHTML = ''; // Xóa nội dung cũ
+
+            // Xáo trộn mảng dữ liệu
+            shuffleArray(quizData);
+
+            // Tạo thẻ cho từng câu hỏi
+            quizData.forEach(item => {
+                const details = document.createElement('details');
+                const summary = document.createElement('summary');
+                summary.textContent = item.q;
+                
+                const answerBlock = document.createElement('div');
+                answerBlock.className = 'answer-block';
+
+                item.options.forEach((option, index) => {
+                    const p = document.createElement('p');
+                    p.textContent = option;
+                    if (index === item.correct) {
+                        p.className = 'correct-answer';
+                    }
+                    answerBlock.appendChild(p);
+                });
+
+                details.appendChild(summary);
+                details.appendChild(answerBlock);
+                container.appendChild(details);
+            });
+        }
+
+        // --- CHẠY KHI TẢI TRANG ---
+        document.addEventListener('DOMContentLoaded', generateQuizCards);
+
+    </script>
+</body>
+</html>
